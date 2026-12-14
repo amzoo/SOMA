@@ -1,5 +1,6 @@
 // Von Hauptprozess, Preload und Renderer gemeinsam genutzte Typen (IPC-Vertrag).
 import type { SettingsPatch, SettingsResult, SettingsState } from './settings';
+import type { PropFile, PropResult, PropState } from './properties';
 import type { AiAccount, AiModel, AiSession, Effort } from './somaai';
 
 export interface ProjectInfo {
@@ -687,6 +688,12 @@ export interface SomaApi {
     set(values: Record<string, ParamValue | null>): Promise<ParamResult>;
     /** Alle Werte des Nutzers entfernen: Es gelten wieder die Werte aus dem Code. */
     resetAll(): Promise<ParamResult>;
+  };
+  /** Properties of the parts (Material, MFG Process, Finish …) in properties.json. They never start a build. */
+  properties: {
+    state(): Promise<PropState>;
+    /** Writes the content. `rev`: what state() gave, a file changed since then is not overwritten. */
+    save(file: PropFile, rev: string): Promise<PropResult>;
   };
   /** Anleitung (E83): Text (der mitgelieferte Skill soma-app.md, null wenn er fehlt) und ein Bild daraus nach Dateiname. */
   help: { read(): Promise<string | null>; image(name: string): Promise<Uint8Array | null> };

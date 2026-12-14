@@ -8,6 +8,7 @@ the version is bumped.
 
 ### Added
 
+- Properties of the parts: the new sidebar "Properties" keeps material, process, finish and your own columns for each kind of part (from the part's name), with exceptions for single parts, in `properties.json`. They stay through every build, nothing is rebuilt. "Color" above the model colors the parts by a property, with a legend. "Part colors" there lists the colors from the code, click one to pick another.
 - Double-clicking a `.soma` file opens it in SOMA (installed versions), always in a window of its own, so the work in an open window goes on.
 - A model file in a shared folder: when it was saved on another computer, opening the model from Recent compares it with the file and asks which version to open, and Save asks before replacing the other version (Replace keeps it as a backup).
 - Components: another SOMA model inside this one, for example a drawer used several times in a workbench (discussion #21). Import a `.soma` file or a model folder and choose "Linked" or "Copy". A linked component shows in the structure tree when its original changed and updates with one click; right-click it to open the original in a second window. Each instance can have its own parameter values, and models can name anchor points so the agent places components by name. "Export as CadQuery" takes components along.

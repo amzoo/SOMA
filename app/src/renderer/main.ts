@@ -26,6 +26,7 @@ import { SettingsDialog, type SettingsSection } from './settings';
 import { AboutPage, GeneralPage, ShortcutsPage, StoragePage, ViewerPage } from './settingspages';
 import { SkillsPanel } from './skills';
 import { ParamsPanel } from './params';
+import { ColorBy, PropertiesPanel } from './properties';
 import { StructureTree } from './tree';
 import { Tour, tourSteps, type TourContext } from './tutorial';
 import { ResultTool } from './resulttool';
@@ -117,8 +118,8 @@ const ERROR_KIND: Record<string, string> = { Timeout: 'Time limit exceeded', Pyt
 
 // ---- Seitenleiste (Parameter, Dateien, Analyse, Animation, Skills, E82) und Code-Spalte (Entwurf 2) ------------------
 
-type PanelName = 'params' | 'files' | 'analysis' | 'anim' | 'skills';
-const PANELS: PanelName[] = ['params', 'files', 'analysis', 'anim', 'skills'];
+type PanelName = 'params' | 'properties' | 'files' | 'analysis' | 'anim' | 'skills';
+const PANELS: PanelName[] = ['params', 'properties', 'files', 'analysis', 'anim', 'skills'];
 let panel: PanelName | null = null;
 /** Zuletzt gezeigte Ansicht der Seitenleiste: Der Schalter oben bringt sie wieder. */
 let lastPanel: PanelName = 'files';
@@ -136,15 +137,19 @@ function showPanel(p: PanelName | null): void {
   $('side').hidden = !p;
   $('split-side').hidden = !p;
   $('panel-params').hidden = p !== 'params';
+  $('panel-properties').hidden = p !== 'properties';
   $('panel-files').hidden = p !== 'files';
   $('panel-analysis').hidden = p !== 'analysis';
   $('panel-anim').hidden = p !== 'anim';
   $('panel-skills').hidden = p !== 'skills';
   // Bericht und Ablauf brauchen mehr Breite als Listen (Entwurf: 352 px). Zieht der Nutzer breiter, gilt seine Breite
   $('side').classList.toggle('wide', p === 'analysis' || p === 'anim');
+  // A table with a column per property
+  $('side').classList.toggle('props', p === 'properties');
   document.querySelectorAll<HTMLButtonElement>('#rail [data-panel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panel === p)));
   if (p === 'files' && filesDirty) void refreshFiles();
   if (p === 'params') void paramsPanel.refresh();
+  if (p === 'properties' && project) void propsPanel.refresh();
   if (p === 'skills') void skills.refresh();
   else skills.closeDetail();
   if (p === 'analysis') void openResults();
@@ -354,6 +359,29 @@ const paramsPanel = new ParamsPanel({ list: $('params-list'), foot: $('params-fo
   openCode: (file, line, label) => void openCode(file, { from: line, to: line, label }),
   insert: (text) => insertToAgent(text),
   toast,
+});
+
+const propsPanel = new PropertiesPanel({
+  list: $('properties-list'), count: $('properties-count'), undo: $<HTMLButtonElement>('btn-properties-undo'), add: $<HTMLButtonElement>('btn-properties-add'), menu: $('menu-properties'),
+}, {
+  state: () => api.properties.state(),
+  save: (file, rev) => api.properties.save(file, rev),
+  select: (names) => {
+    if (showsOther()) return; // an older version or a file is shown: its parts are not those of the list
+    const want = new Set(names);
+    const ids = viewer.partList().filter((p) => want.has(p.name)).map((p) => p.id);
+    setPicked(ids, ids.at(-1) ?? null);
+  },
+  changed: () => { $('nd-properties').hidden = !propsPanel.attention; colorBy.update(); },
+  toast,
+});
+const colorBy = new ColorBy({ btn: $<HTMLButtonElement>('btn-color'), menu: $('menu-color'), card: $('color-legend') }, {
+  panel: propsPanel,
+  codeColors: () => viewer.codeColors(),
+  apply: (colors) => { viewer.setPartColors(colors); if (project) { refreshTree(); void renderSelection(); } },
+  load: () => (project ? store.get(`soma.colorBy.${project.id}`) || null : null),
+  store: (col) => { if (project) store.set(`soma.colorBy.${project.id}`, col); },
+  covered: () => showsOther() || resultTool.isActive,
 });
 
 const files = new FileTree($('tab-files'), $('menu-ctx'), {
@@ -1252,6 +1280,7 @@ async function loadModel(): Promise<void> {
     map = JSON.parse(mapText) as ModelMap;
     textCache.clear();
     await viewer.load(glb);
+    propsPanel.setParts(viewer.partList().map((p) => p.name));
     measureTool.reset(); // neuer Build: die Nummern der Flächen und Kanten gelten nicht mehr
     explodeTool.refresh(); // vor dem Schnitt: Dessen Bereich hängt von der Lage der Bauteile ab
     animTool.modelChanged(); // neue Bauteile: Lagen erneut anwenden, eine veraltete Animation neu bauen lassen
@@ -1312,6 +1341,7 @@ async function showForeign(glb: ArrayBuffer, m: ModelMap, what: string): Promise
   try {
     map = m;
     textCache.clear();
+    colorBy.update(); // those colors belong to the parts of the model
     await viewer.load(glb);
     measureTool.reset();
     explodeTool.refresh();
@@ -1377,6 +1407,9 @@ async function onProject(p: ProjectInfo): Promise<void> {
   // Opening brought skills nobody changed in the model to the version of the app (after an update or an edit in Settings)
   if (p.skillsUpdated?.length) toast(`Skills updated to the current version: ${p.skillsUpdated.join(', ')}. The previous copies are in the backup.`, 'info');
   paramsPanel.reset();
+  colorBy.reset();
+  propsPanel.reset();
+  void propsPanel.refresh();
   if (panel === 'params') void paramsPanel.refresh();
   if (codeOpen) void code.open(p.entry); // die Code-Spalte bleibt offen, dann nicht leer
   // Ordner-Modus: Der Ordner ist das Modell (kein Speichern als .soma), den Verlauf gibt es nur zum Ansehen
@@ -1875,6 +1908,7 @@ function renderResults(): void {
   // Ein offener Reiter zeigt das Neue selbst (in der Liste), dort braucht es keinen Punkt
   if (panel === 'analysis') for (const k of analysisKeys()) tabSeen.add(k);
   if (panel === 'anim') for (const k of animKeys()) tabSeen.add(k);
+  colorBy.update();
   $('nd-analysis').hidden = !analysisKeys().some((k) => !tabSeen.has(k));
   $('nd-anim').hidden = !animKeys().some((k) => !tabSeen.has(k));
   if (drawingsShown()) for (const k of drawingKeys()) tabSeen.add(k);
@@ -2240,7 +2274,7 @@ api.build.onStatus((s) => {
   if (panel === 'params' && s.state !== 'building') void paramsPanel.refresh();
 });
 // Auch bei geschlossenem Code abgleichen: Offene Dateien können ungesicherte Eingaben enthalten
-api.fs.onChanged(() => { textCache.clear(); void fileView.filesChanged(); void refreshFiles(); void code.refresh(); scheduleViewLists(); if (panel === 'params') void paramsPanel.refresh(); });
+api.fs.onChanged(() => { textCache.clear(); void fileView.filesChanged(); void refreshFiles(); void code.refresh(); scheduleViewLists(); if (panel === 'params') void paramsPanel.refresh(); if (project) void propsPanel.refresh(); });
 // Beim Beenden fragt der Hauptprozess, was im Editor ungespeichert ist, und lässt speichern oder verwerfen
 api.fs.onEditorRequest(async (action) => {
   if (action === 'status') return { dirty: code.unsaved() };
@@ -2464,6 +2498,9 @@ if (api.testMode) {
     skills: () => skills.state(),
     params: () => paramsPanel.state(),
     paramsRefresh: () => paramsPanel.refresh(),
+    properties: () => propsPanel.state(),
+    propertiesRefresh: () => propsPanel.refresh(),
+    colorBy: () => colorBy.state(),
     pick: () => selection?.pick ?? null,
     markPixel: (x: number, y: number) => markup.pixel(x, y),
     markHandles: () => markup.handles(),

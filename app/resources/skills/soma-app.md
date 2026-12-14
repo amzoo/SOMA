@@ -32,9 +32,9 @@ builds it and shows it in 3D. You check the result, point at things, and ask for
 4. **Import**: add files such as STEP or FreeCAD models, images or sketches to `inputs/`, where the agent can use them. Dragging files or folders into the window does the same. A `.soma` file can become a component instead (see Components).
 5. **Export**: write parts as STL, STEP and other formats.
 6. **Save**: saves the model as a .soma file and adds a version to the history (Ctrl S).
-7. **Sidebar**: parameters, files, analysis, animation, skills, help and settings.
+7. **Sidebar**: parameters, properties, files, analysis, animation, skills, help and settings.
 8. **Structure tree**: the parts of the model. Click the arrow to expand it.
-9. **Tools**: measure, section, explode and mark up.
+9. **Tools**: measure, section, color, explode and mark up.
 10. **View cube**: click a side, edge or corner to look from there.
 11. **History**: every saved version. Click a dot to look at it.
 12. **Agent**: where you talk to the agent, SOMA AI or an agent in a terminal.
@@ -218,9 +218,10 @@ asking; the replaced copy is kept in `.soma/component-backups/`.
 
 1. **Measure**: click a face or edge for its size, a second one for distance and angle. The values are exact.
 2. **Section**: cuts the model open along X, Y, Z or parallel to a face. Move the plane with the slider or type a value, also a calculation (`20 - 2.5`) or a length with its unit (`1.5 in`).
-3. **Explode**: pulls the parts apart. Plays the disassembly step by step and can send the order to the agent. Reference parts stay in place: they are the surroundings the parts come out of.
-4. **Mark up**: draw on a picture of the view for the agent (see below).
-5. **Tool card**: settings of the active tool. The × closes the tool. None of the tools change the model.
+3. **Color**: shows the parts in the colors of a property, such as material or process (see "Properties" below). The legend names the colors, click one to change it. "Part colors" brings back the colors of the model and lists them for each kind of part. Click one to pick another color, the arrow beside it brings back the one from the code. Picked colors are kept in `properties.json`, nothing is rebuilt. They are for the view in the app: exports and `output/model.step` have the colors from the code.
+4. **Explode**: pulls the parts apart. Plays the disassembly step by step and can send the order to the agent. Reference parts stay in place: they are the surroundings the parts come out of.
+5. **Mark up**: draw on a picture of the view for the agent (see below).
+6. **Tool card**: settings of the active tool. The × closes the tool. None of the tools change the model.
 
 ## Mark up
 
@@ -240,19 +241,31 @@ Mark up is the quickest way to show the agent what you mean: draw an arrow, writ
 ![The sidebar](../help/sidebar.png)
 
 1. **Parameters**: values of the model you can change yourself, such as sizes, counts or angles. The model rebuilds right away. The agent decides which values appear here and in which unit, for example an inch pipe in a metric model. A field also takes a calculation such as `20 - 2.5` or a length in another unit such as `1.5 in` in a mm field, SOMA converts it. Mixed inch numbers work too: `1-1/2` in an inch field, `1-1/2 in` in a mm field. The arrow next to a changed value brings back the agent's value.
-2. **Files**: all files of the model. Click one to open it next to it.
-3. **Analysis**: results the agent calculated, such as strength (FEM), wall thickness, overhang or clearance. Click one to see it in color on the model, with its report. A `.soma` file keeps the analyses without their colored results (they are large): after opening one on another computer, the list shows them with their values as saved, and "Compute" calculates one again for the model as it is now.
-4. **Animation**: motion the agent made, for example an assembly sequence. Click one to play it in the viewer, "Make video" writes an MP4. Below are the videos of the model, sorted by folder; click a folder to collapse it (SOMA remembers this per model). Right-click a video to play, rename or delete it, show it in the file tree or in Explorer.
-5. **Drawings**: all technical drawings of the model in one view, next to the viewer (no sidebar). See "Drawings" below.
-6. **Skills**: rule sets for the agent, such as 3D printing, CNC or tolerances. Off, On demand (the agent reads them when the topic comes up) or Always. Each one switched on is a copy in the model (`.soma/skills/`). When SOMA brings a newer version (after an update, or after you edited the skill in Settings), opening the model updates the copy, the old one goes into the backup. A copy that was changed in the model stays as it is: "Take over current version" in its card replaces it.
-7. **Help**: this guide (F1).
-8. **Settings**: see below.
+2. **Properties**: material, process, finish and your own columns for the parts. See "Properties" below.
+3. **Files**: all files of the model. Click one to open it next to it.
+4. **Analysis**: results the agent calculated, such as strength (FEM), wall thickness, overhang or clearance. Click one to see it in color on the model, with its report. A `.soma` file keeps the analyses without their colored results (they are large): after opening one on another computer, the list shows them with their values as saved, and "Compute" calculates one again for the model as it is now.
+5. **Animation**: motion the agent made, for example an assembly sequence. Click one to play it in the viewer, "Make video" writes an MP4. Below are the videos of the model, sorted by folder; click a folder to collapse it (SOMA remembers this per model). Right-click a video to play, rename or delete it, show it in the file tree or in Explorer.
+6. **Drawings**: all technical drawings of the model in one view, next to the viewer (no sidebar). See "Drawings" below.
+7. **Skills**: rule sets for the agent, such as 3D printing, CNC or tolerances. Off, On demand (the agent reads them when the topic comes up) or Always. Each one switched on is a copy in the model (`.soma/skills/`). When SOMA brings a newer version (after an update, or after you edited the skill in Settings), opening the model updates the copy, the old one goes into the backup. A copy that was changed in the model stays as it is: "Take over current version" in its card replaces it.
+8. **Help**: this guide (F1).
+9. **Settings**: see below.
 
 For FEM, **Static shape** plays or pauses a four-second cycle between the undeformed shape and the selected deformation scale. With deformation Off, playback uses the suggested scale. Colors, probe values and the report always describe the solved load case. This illustrates a static solution; it does not calculate motion over time. Choosing a deformation scale stops playback at that scale.
 
 When the canvas is narrow, the analysis bar uses dropdowns for the result quantity and deformation scale, and icon buttons for playback and the load case. The controls flow into rows as needed. The **Close the analysis** button stays visible at the right end of the bar.
 
 A dot on Analysis, Animation or Drawings means the agent made something new you have not looked at yet.
+
+## Properties
+
+"Properties" on the left says for each kind of part what it is made of and how: Material, MFG Process, Finish, and columns of your own. The values are kept in `properties.json` in the model, changing them never starts a build.
+
+- A value belongs to a kind of part. The kind comes from the part's name: the text after the last `__`, without `_L`/`_R` and the number, so `drawer1__side_panel_L` and `drawer2__side_panel_R` are both a `side_panel`. New parts of a kind have its values at once.
+- The arrow in front of a kind shows its parts. A value set there counts for that part only, the arrow next to it goes back to the value of the kind. "Varies" means the parts of a kind have different values.
+- Click a kind or a part to select it in 3D. Ctrl or Shift selects several rows, a value chosen in one of them then goes to all of them.
+- "Add value …" at the end of a list adds a material, a process and so on. Click the name of a column to rename or remove it or its values. The plus at the top adds a column, the arrow next to it undoes the last change.
+- "Not in this model" lists values whose kind or part was renamed or removed in the code. "Move to …" gives them to the new name. A dot on Properties points to it.
+- "Color" above the model colors the parts by a property (see "Tools").
 
 ## Drawings
 

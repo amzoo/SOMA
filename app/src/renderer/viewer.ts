@@ -207,6 +207,8 @@ export class Viewer {
   private animHidden = new Set<string>();
   private animGhost = new Set<string>();
   private animHighlight = new Set<string>();
+  /** Colors by a property of the parts (part name → color), null: the colors of the model. Only the view, never the model. */
+  private partColors: Map<string, string> | null = null;
   /** Ergebnisansicht (E58): Das Modell tritt zurück, eine eigene Ebene zeigt die gefärbten Netze. */
   private modelHidden = false;
   /** Netze dieser Ebene, die je ein Bauteil vertreten (setStandIns). */
@@ -324,6 +326,7 @@ export class Viewer {
     this.hoverKey = '';
     if (this.selectedId && !this.parts.has(this.selectedId)) this.selectedId = null;
     for (const id of [...this.selectedIds]) if (!this.parts.has(id)) this.selectedIds.delete(id);
+    this.applyPartColors();
     this.applySelection();
     this.updateExtent();
     this.buildAxes();
@@ -412,6 +415,43 @@ export class Viewer {
       component: p.meta.component ?? null, componentGroup: p.meta.componentGroup ?? null,
       color: p.meshes[0] ? '#' + (p.meshes[0].material as THREE.MeshStandardMaterial).color.getHexString() : '#888',
     }));
+  }
+
+  /**
+   * Shows the parts in other colors (part name → color, e.g. by their material), null: in their own. By name, because the
+   * id of a part is only its place in the list. Stays on for the next model that is loaded.
+   */
+  setPartColors(colors: Map<string, string> | null): void {
+    this.partColors = colors;
+    this.applyPartColors();
+    this.applySelection();
+    this.requestRender();
+  }
+
+  /** Part name → color from the code, whatever is shown now (see setPartColors). */
+  codeColors(): Map<string, string> {
+    return new Map([...this.parts.values()].flatMap((p) => {
+      const c = (p.meshes[0]?.material as THREE.MeshStandardMaterial | undefined)?.userData.ownColor as THREE.Color | undefined;
+      return c ? [[p.meta.name, `#${c.getHexString()}`] as const] : [];
+    }));
+  }
+
+  /** Puts the colors into `baseColor`, from which selection and animations start, and onto the cut faces. */
+  private applyPartColors(): void {
+    for (const p of this.parts.values()) {
+      const c = this.partColors?.get(p.meta.name);
+      let first: THREE.Color | null = null;
+      for (const m of p.meshes) {
+        const mat = m.material as THREE.MeshStandardMaterial;
+        const at = mat.userData.baseColor as unknown;
+        // Clone() of a material turns a color in userData into a plain object (see applySelection)
+        const before = mat.userData.ownColor as unknown;
+        const own: THREE.Color = before instanceof THREE.Color ? before : (mat.userData.ownColor = (at instanceof THREE.Color ? at : mat.color).clone());
+        mat.userData.baseColor = c ? new THREE.Color(c) : own.clone();
+        first ??= mat.userData.baseColor as THREE.Color;
+      }
+      if (p.cap && first) (p.cap.plate.material as THREE.MeshBasicMaterial).color.copy(first).multiplyScalar(0.72);
+    }
   }
 
   isVisible(id: string): boolean { return !this.hidden.has(id); }

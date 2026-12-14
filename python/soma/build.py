@@ -438,6 +438,12 @@ def _run_build(root):
             result["warnings"].append(COMPAT_WARNING)
         result["warnings"].extend(registry.IMPORT_WARNINGS)
         result["warnings"].extend(params.unused_warnings())
+        # Properties of the parts: notes only, not warnings, the model itself is fine
+        try:
+            from . import properties
+            result["notes"] = properties.report(root, [p["name"] for p in out["map_parts"]])
+        except Exception as e:  # noqa: BLE001
+            result["notes"] = [f"properties.json could not be checked: {type(e).__name__}: {e}"]
         # Zusatzpakete, die das Modell geladen hat, in requirements.txt (E67). Ein Fehler dabei kostet den Build nicht
         try:
             from . import env

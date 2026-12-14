@@ -155,3 +155,55 @@ function showAsk(o: AskOptions): Promise<number> {
     btns[0].focus();
   });
 }
+
+export interface AskTextOptions { title: string; label?: string; value?: string; button: string; check?: (text: string) => string | null }
+
+/** Asks for a short text in a window of the app. null: cancelled. `check` gives the reason why a text does not work. */
+export function askText(o: AskTextOptions): Promise<string | null> {
+  const run = askQueue.then(() => showAskText(o));
+  askQueue = run.catch(() => {});
+  return run;
+}
+
+function showAskText(o: AskTextOptions): Promise<string | null> {
+  return new Promise((resolve) => {
+    const before = document.activeElement as HTMLElement | null;
+    const input = el('input', { type: 'text', className: 'ask-input', value: o.value ?? '', maxLength: 200, spellcheck: false });
+    input.setAttribute('aria-label', o.label ?? o.title);
+    const why = el('div', { className: 'ask-why', hidden: true });
+    const ok = el('button', { className: 'btn primary', textContent: o.button, onclick: () => submit() });
+    const no = el('button', { className: 'btn', textContent: 'Cancel', onclick: () => done(null) });
+    const dlg = el('div', { className: 'ask-dlg' }, el('div', { className: 'ask-title' }, o.title), o.label ? el('div', { className: 'ask-detail' }, o.label) : null, input, why, el('div', { className: 'ask-btns' }, ok, no));
+    dlg.setAttribute('role', 'dialog');
+    dlg.setAttribute('aria-modal', 'true');
+    dlg.setAttribute('aria-label', o.title);
+    const scrim = el('div', { className: 'ask-scrim' }, dlg);
+    const stops: HTMLElement[] = [input, ok, no];
+    // The keys belong to the window only: Escape must not close a tool behind it as well
+    const onKey = (e: KeyboardEvent) => {
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') { e.preventDefault(); done(null); }
+      else if (e.key === 'Enter' && e.target !== no) { e.preventDefault(); if (!e.isComposing) submit(); }
+      else if (e.key === 'Tab') {
+        e.preventDefault();
+        stops[(stops.indexOf(document.activeElement as HTMLElement) + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
+      }
+    };
+    function submit(): void {
+      const text = input.value.trim();
+      const problem = text ? o.check?.(text) ?? null : 'Enter a name.';
+      if (problem) { why.textContent = problem; why.hidden = false; input.focus(); return; }
+      done(text);
+    }
+    function done(v: string | null): void {
+      window.removeEventListener('keydown', onKey, true);
+      scrim.remove();
+      before?.focus?.();
+      resolve(v);
+    }
+    window.addEventListener('keydown', onKey, true);
+    document.body.append(scrim);
+    input.focus();
+    input.select();
+  });
+}

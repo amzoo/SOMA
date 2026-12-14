@@ -12,6 +12,7 @@ The app shows the result in a 3D viewer next to this terminal. Notes and wishes 
 | `parts/` | Optional. Move parts into modules here when `model.py` gets long, import them from `model.py` |
 | `inputs/` | Files the user brought (STEP, images, PDF). Never modify them, load them from `model.py`. Read PDFs with `pdfplumber` (text, lines and coordinates, `page.to_image()` for a picture) |
 | `parameters.json` | Values the user set in the app's Parameters panel (rule 7). Written by the app |
+| `properties.json` | Material, process, finish and other properties of the parts, from the app's Properties panel. They belong to a kind of part: the text after the last `__` in its name, without `_L`/`_R` and number (`drawer1__side_panel_L` → `side_panel`), or to one part by its full name. `colors` holds part colors the user picked in the app, they cover the `color` in the code. When you rename a part, rename its entries here too. Never starts a build |
 | `components/` | Optional. Other SOMA models inside this one, used with `component("Name")` (rule 8). Linked ones are copies of their original: do not edit them, `soma component update` brings in the original's changes. The skill for components explains them |
 | `output/model.step` | Main result with all parts, written by `soma build`. Never write it yourself |
 | `exports/` | Exports written by `soma export` |

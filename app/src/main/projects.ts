@@ -19,6 +19,8 @@ import { GitRepo, type GitStatus } from './git';
 import { MeasureService } from './measure';
 import { ensureEnv, envIsCurrent, installMissing, missingPackages } from './packages';
 import { checkParamValue, isParamValue, readUserParams, writeUserParams } from './params';
+import { readProperties, writeProperties } from './properties';
+import type { PropResult, PropState } from '../shared/properties';
 import { backupsDir, helpDir, previewsDir, skillBackupsDir, skillDirs, userDataDir } from './paths';
 import { syncHelpImages } from './help';
 import { HELP_SKILL } from '../shared/help';
@@ -1221,6 +1223,13 @@ export class ProjectController {
     if (u.error) return { ok: false, message: `${u.error} Nothing was changed.`, ...this.paramState() };
     return this.setParams(Object.fromEntries(Object.keys(u.values).map((k) => [k, null])));
   }
+
+  // ---- Properties of the parts (properties.json) ------------------------------------------------------------------
+
+  propState(): PropState { return readProperties(this.need().dir); }
+
+  /** No build: the properties do not change the model. */
+  saveProperties(file: unknown, rev: unknown): PropResult { return writeProperties(this.need().dir, file, rev); }
 
   // ---- Skills (E17) -----------------------------------------------------------------------------------------------
 

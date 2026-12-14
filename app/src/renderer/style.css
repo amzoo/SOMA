@@ -963,6 +963,54 @@ code { font-family:var(--mono); font-size:.95em; }
 .strip-tabs .dot { width:7px; height:7px; background:var(--ok); }
 .strip-tabs .exited .dot { background:var(--tx3); }
 
+/* ---- Properties (properties.ts) --------------------------------------------------------------------------------- */
+body:not(.compact) #side.props { width:max(var(--side, 272px), 590px); max-width:70vw; }
+.pp-list { flex:1; min-height:0; overflow:auto; }
+.pp-list .hint { color:var(--tx3); padding:8px 14px; }
+.pp-table { min-width:calc(150px + var(--cols) * 106px); padding-bottom:12px; }
+.pp-row { display:grid; grid-template-columns:minmax(150px, 1.4fr) repeat(var(--cols), minmax(98px, 1fr)); gap:0 6px; align-items:center; min-height:32px; padding-right:10px; }
+.pp-row:hover:not(.pp-head) .pp-name, .pp-row:hover:not(.pp-head) { background:var(--s2); }
+.pp-row.sel, .pp-row.sel .pp-name { background:#33291d; }
+.pp-head { position:sticky; top:0; z-index:2; background:var(--s1); border-bottom:1px solid var(--line); font-size:12px; color:var(--tx3); }
+.pp-head .pp-name { padding-left:14px; }
+.pp-name { position:sticky; left:0; z-index:1; display:flex; align-items:center; gap:2px; min-width:0; height:32px; padding-left:6px; background:var(--s1); }
+.pp-part .pp-name { padding-left:28px; }
+.pp-tw { width:20px; height:24px; display:flex; align-items:center; justify-content:center; border-radius:5px; color:var(--tx3); flex-shrink:0; }
+.pp-tw:hover { color:var(--tx); }
+.pp-label { flex:1; min-width:0; height:100%; display:flex; align-items:center; gap:6px; text-align:left; white-space:nowrap; }
+.pp-label span:first-child { overflow:hidden; text-overflow:ellipsis; }
+.pp-label .c3 { font-size:11.5px; }
+.pp-part .pp-label { color:var(--tx2); font-size:12px; }
+.pp-row.sel .pp-label { color:var(--acc-tx); }
+.pp-reset { width:22px; height:22px; }
+.pp-col { display:flex; align-items:center; gap:4px; min-width:0; height:26px; padding:0 4px; border-radius:5px; color:var(--tx2); font-weight:500; }
+.pp-col span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pp-col:hover, .pp-col[aria-expanded=true] { background:var(--s3); color:var(--tx); }
+.pp-select { width:100%; min-width:0; height:26px; padding:0 2px; border-radius:5px; border:1px solid var(--line2); background:var(--term); color:var(--tx); font:12px var(--sans); text-overflow:ellipsis; }
+.pp-select.off { color:var(--tx3); }
+.pp-select.own { border-color:var(--acc-line); }
+.pp-select option { color:var(--tx); }
+.pp-select option:disabled { color:var(--tx3); }
+.pp-lost { margin-top:10px; border-top:1px solid var(--line); }
+.pp-lrow { display:flex; align-items:center; gap:8px; min-height:38px; padding:0 10px 0 14px; }
+.pp-lt { flex:1; min-width:0; display:flex; flex-direction:column; }
+.pp-lt span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Legend of "Color by" */
+.cards > .clcard { align-self:flex-start; width:auto; min-width:190px; max-width:100%; }
+.clcard .mc-hd { padding:8px 6px 4px 12px; }
+.clcard .mc-hd b { font-size:13px; }
+.cl-rows { padding:0 12px 9px; max-height:40vh; overflow:auto; }
+.cl-row { display:flex; align-items:center; gap:8px; min-height:24px; }
+.cl-lb { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
+.cl-row .ibtn { height:22px; }
+.cl-row .cl-n { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cl-row input[type=color], .cl-sw { width:16px; height:16px; flex-shrink:0; padding:0; border:0; border-radius:4px; background:none; }
+.cl-row input[type=color] { cursor:pointer; }
+.cl-row input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
+.cl-row input[type=color]::-webkit-color-swatch { border:0; border-radius:4px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); }
+.ask-input { height:32px; padding:0 10px; border:1px solid var(--line2); border-radius:6px; background:var(--term); color:var(--tx); font:inherit; }
+.ask-why { color:#ffb8b3; font-size:12px; }
+
 /* ---- Menüs ----------------------------------------------------------------------------------------------------- */
 .menu { position:fixed; z-index:40; min-width:240px; max-width:360px; max-height:calc(100vh - 24px); overflow:auto; background:var(--s2); border:1px solid var(--line2); border-radius:10px; box-shadow:0 14px 40px rgba(0,0,0,.45); padding:6px; }
 .menu.wide { width:320px; max-width:320px; }

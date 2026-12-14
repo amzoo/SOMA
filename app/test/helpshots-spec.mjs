@@ -85,6 +85,7 @@ export const SHOTS = [
     marks: [
       { label: 'Measure', sel: '#btn-measure', at: 'b' },
       { label: 'Section', sel: '#btn-section', at: 'b' },
+      { label: 'Color', sel: '#btn-color', at: 'b' },
       { label: 'Explode', sel: '#btn-explode', at: 'b' },
       { label: 'Mark up', sel: '#btn-mark', at: 'b' },
       { label: 'Tool card', sel: '#section-card', at: 'tr', box: true },
@@ -108,6 +109,7 @@ export const SHOTS = [
     clipWidth: 104,
     marks: [
       { label: 'Parameters', sel: '#rail [data-panel=params]', at: 'r' },
+      { label: 'Properties', sel: '#rail [data-panel=properties]', at: 'r' },
       { label: 'Files', sel: '#rail [data-panel=files]', at: 'r' },
       { label: 'Analysis', sel: '#rail [data-panel=analysis]', at: 'r' },
       { label: 'Animation', sel: '#rail [data-panel=anim]', at: 'r' },

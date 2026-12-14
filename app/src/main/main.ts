@@ -382,6 +382,8 @@ function registerIpc(ctl: ProjectController): void {
   ipcMain.handle('params:state', () => ctl.paramState());
   ipcMain.handle('params:set', (_e, values: unknown) => ctl.setParams(values));
   ipcMain.handle('params:resetAll', () => ctl.resetAllParams());
+  ipcMain.handle('properties:state', () => ctl.propState());
+  ipcMain.handle('properties:save', (_e, file: unknown, rev: unknown) => ctl.saveProperties(file, rev));
   // Anleitung (E83): Text aus dem mitgelieferten Skill, Bilder aus resources/help/
   ipcMain.handle('help:read', () => readHelp(skillsDir()));
   ipcMain.handle('help:image', (_e, name: unknown) => readHelpImage(helpDir(), name));

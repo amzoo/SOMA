@@ -58,7 +58,7 @@ try {
   check('Seitenleiste beim ersten Start zu, Code zu: Die Bauteile stehen im Baum im Viewer (E82)', JSON.stringify(await ev(() => window.__t.layout())) === '{"side":null,"code":false,"agent":true}',
     JSON.stringify(await ev(() => window.__t.layout())));
   const rail = await ev(() => [...document.querySelectorAll('#rail > *')].map((x) => (x.classList.contains('rail-sep') ? '|' : x.dataset?.panel ?? '')).filter(Boolean).join(' '));
-  check('Leiste in drei Gruppen: Parameters, Files | Analysis, Animation | Skills, kein Reiter Parts', rail === 'params files | analysis anim | skills', rail);
+  check('Leiste in drei Gruppen: Parameters, Properties, Files | Analysis, Animation | Skills, kein Reiter Parts', rail === 'params properties files | analysis anim | skills', rail);
   let tree = await ev(() => window.__t.tree());
   check('Strukturbaum oben links: eingeklappt nur der Name des Modells', !tree.open && tree.head === proj.name && tree.rows.length === 0, JSON.stringify(tree.head));
   await ev(() => window.__t.treeOpen(true));

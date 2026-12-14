@@ -31,6 +31,7 @@ export function fileOpBlockReason(rel: string, op: 'create' | 'rename' | 'delete
   if (/^\.(soma|git)(\/|$)/i.test(p)) return 'Internal data of the app and of Git.';
   if (op !== 'create' && /^model\.py$/i.test(p)) return 'model.py is the fixed entry point of the model.';
   if (op === 'rename' && /^(inputs|parts)$/i.test(p)) return 'The agent looks for this folder by its name.';
+  if (op === 'rename' && /^properties\.json$/i.test(p)) return 'The app looks for this file by its name.';
   if (op === 'rename' && /^parameters\.json$/i.test(p)) return 'The app and soma build look for this file by its name.';
   return null;
 }

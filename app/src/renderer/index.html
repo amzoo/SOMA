@@ -44,6 +44,7 @@
          Der Punkt am Reiter: Neues vom Agenten, noch nicht angesehen -->
     <nav id="rail" aria-label="Sidebars">
       <button data-panel="params" aria-pressed="false" title="Parameters: values of the model you can change, such as sizes, counts or angles"><i data-icon="sliders" data-size="20" data-stroke="1.7"></i><span>Parameters</span></button>
+      <button data-panel="properties" aria-pressed="false" title="Properties: material, process and finish of the parts, and your own columns"><i data-icon="tag" data-size="20" data-stroke="1.7"></i><span>Properties</span><i id="nd-properties" class="nd" hidden></i></button>
       <button data-panel="files" aria-pressed="false" title="Files of the model. Click a file to open it in the code next to it."><i data-icon="folder" data-size="20" data-stroke="1.7"></i><span>Files</span></button>
       <!-- Only in narrow windows (compact.ts): there the code has no column of its own and no switch in the header -->
       <button id="btn-rail-code" class="compact-only" aria-pressed="false" title="Code of the model"><i data-icon="code" data-size="20" data-stroke="1.7"></i><span>Code</span></button>
@@ -67,6 +68,15 @@
           <button class="ibtn s side-close" aria-label="Close sidebar"><i data-icon="x" data-size="15" data-stroke="2"></i></button></div>
         <div id="params-list" class="pm-list"></div>
         <div id="params-foot" class="pfoot" hidden></div>
+      </section>
+      <!-- Properties (properties.ts): one row per kind of part, kept in properties.json. Never starts a build -->
+      <section id="panel-properties" class="panel" aria-label="Properties" hidden>
+        <div class="side-hd"><b>Properties</b><span id="properties-count" class="c3 hd-count"></span><span class="grow"></span>
+          <button id="btn-properties-undo" class="ibtn s" aria-label="Undo the last change" title="Undo the last change" disabled><i data-icon="undo" data-size="15" data-stroke="1.9"></i></button>
+          <button id="btn-properties-add" class="ibtn s" aria-label="Add a property" title="Add a property (column)" disabled><i data-icon="plus" data-size="15" data-stroke="2"></i></button>
+          <button class="ibtn s" aria-label="What are properties?" title="Properties describe the parts: material, process, finish and your own columns. A value belongs to a kind of part, which comes from its name: drawer1__side_panel_L is a side_panel. Expand a kind to give one part another value. Ctrl or Shift selects several rows, then a value goes to all of them. The values are kept in properties.json and never start a build. “Color” above the model shows them."><i data-icon="info" data-size="15" data-stroke="1.9"></i></button>
+          <button class="ibtn s side-close" aria-label="Close sidebar"><i data-icon="x" data-size="15" data-stroke="2"></i></button></div>
+        <div id="properties-list" class="pp-list"></div>
       </section>
       <section id="panel-files" class="panel" aria-label="Files" hidden>
         <div class="side-hd"><b>Files</b><span class="grow"></span>
@@ -169,6 +179,7 @@
           <div id="dock" class="float dock" role="toolbar" aria-label="Tools">
             <button id="btn-measure" aria-pressed="false" title="Measure: click a face or edge, a second click measures distance and angle (exact values)"><i data-icon="ruler"></i><span class="lbl">Measure</span></button>
             <button id="btn-section" aria-pressed="false" title="Section: cut the model open at a plane (normal to X, Y, Z or parallel to a face)"><i data-icon="section"></i><span class="lbl">Section</span></button>
+            <button id="btn-color" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" title="Color: show the parts in the colors of a property such as material or process"><i data-icon="palette"></i><span class="lbl">Color</span></button>
             <button id="btn-explode" aria-pressed="false" title="Explode: pull the parts apart for display, standard parts along their axis"><i data-icon="explode"></i><span class="lbl">Explode</span></button>
             <span class="vsep"></span>
             <button id="btn-mark" title="Mark up the viewer image and send it to the agent"><i data-icon="camera"></i><span class="lbl">Mark up</span></button>
@@ -260,6 +271,9 @@
             <button id="btn-section-look" class="btn sm" title="Look straight at the cut face"><i data-icon="eye" data-size="14" data-stroke="1.9"></i>Look at section</button>
           </div>
         </div>
+
+        <!-- Legend of "Color by" (properties.ts) -->
+        <div id="color-legend" class="float clcard" hidden></div>
 
         </div>
 
@@ -458,6 +472,8 @@
   </div>
 
 
+  <div id="menu-color" class="menu" role="menu" hidden></div>
+  <div id="menu-properties" class="menu" role="menu" hidden></div>
   <div id="menu-display" class="menu" role="menu" hidden>
     <div class="mh">DISPLAY</div>
     <button class="mi keep" role="menuitemcheckbox" data-display="edges" aria-checked="true"><span class="chk"><i data-icon="check" data-size="15" data-stroke="2.2"></i></span><span>Edges</span></button>

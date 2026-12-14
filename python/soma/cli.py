@@ -31,6 +31,8 @@ def _print_build(res, as_json, seconds):
             print(line)
         for w in res.get("warnings", []):
             print("Warning:", w)
+        for n in res.get("notes", []):
+            print("Note:", n)
     else:
         e = res["error"]
         where = f" ({e['file']}:{e['line']})" if e.get("file") and e.get("line") else (f" ({e['file']})" if e.get("file") else "")

@@ -126,6 +126,10 @@ const api: SomaApi = {
     set: (values) => ipcRenderer.invoke('params:set', values),
     resetAll: () => ipcRenderer.invoke('params:resetAll'),
   },
+  properties: {
+    state: () => ipcRenderer.invoke('properties:state'),
+    save: (file, rev) => ipcRenderer.invoke('properties:save', file, rev),
+  },
   help: {
     read: () => ipcRenderer.invoke('help:read'),
     image: (name) => ipcRenderer.invoke('help:image', name),
